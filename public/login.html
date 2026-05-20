@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Sign in to TravelMate — your travel planning companion.">
+  <title>Sign In — TravelMate</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <div class="auth-page">
+    <div class="auth-card">
+
+      <!-- Logo -->
+      <div class="auth-logo">
+        <a href="/">✈ TravelMate</a>
+      </div>
+
+      <!-- Header -->
+      <div class="auth-header">
+        <h1>Welcome back</h1>
+        <p>Sign in to continue planning your adventures</p>
+      </div>
+
+      <!-- Alert container -->
+      <div id="alertContainer"></div>
+
+      <!-- Login Form -->
+      <form id="loginForm" action="/auth/login" method="POST" novalidate>
+
+        <div class="form-group">
+          <label class="form-label" for="email">
+            Email address <span class="req">*</span>
+          </label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            class="form-control"
+            placeholder="you@example.com"
+            autocomplete="email"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">
+            Password <span class="req">*</span>
+          </label>
+          <div style="position: relative;">
+            <input
+              type="password"
+              id="password"
+              name="password"
+              class="form-control"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+              required
+              style="padding-right: 2.75rem;"
+            >
+            <button type="button" id="togglePw"
+              style="position:absolute;right:0.75rem;top:50%;transform:translateY(-50%);
+                     background:none;border:none;cursor:pointer;color:var(--muted);font-size:1rem;"
+              aria-label="Toggle password visibility">
+              👁
+            </button>
+          </div>
+        </div>
+
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem;">
+          <label class="form-check">
+            <input type="checkbox" name="remember" id="remember">
+            <span class="form-check-label">Remember me</span>
+          </label>
+          <a href="#" style="font-size: 0.875rem; color: var(--primary);">Forgot password?</a>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-full btn-lg" id="submitBtn">
+          Sign In
+        </button>
+
+      </form>
+
+      <!-- Divider -->
+      <div class="divider">or</div>
+
+      <!-- Register link -->
+      <div class="auth-footer">
+        Don't have an account?
+        <a href="/register.html" style="font-weight: 600; color: var(--primary);">Create one free</a>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="/js/main.js"></script>
+  <script>
+    // Toggle password visibility
+    document.getElementById('togglePw').addEventListener('click', function () {
+      const pw = document.getElementById('password');
+      pw.type = pw.type === 'password' ? 'text' : 'password';
+      this.textContent = pw.type === 'password' ? '👁' : '🙈';
+    });
+
+    // AJAX form submit
+    document.getElementById('loginForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.textContent = 'Signing in…';
+
+      const email    = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+
+      if (!email || !password) {
+        showAlert('Please fill in all fields.', 'danger');
+        btn.disabled = false;
+        btn.textContent = 'Sign In';
+        return;
+      }
+
+      try {
+        const res = await fetch('/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+          showAlert('Logged in! Redirecting…', 'success');
+          setTimeout(() => window.location.href = '/dashboard.html', 800);
+        } else {
+          const msg = data.errors?.[0]?.msg || data.error || 'Login failed.';
+          showAlert(msg, 'danger');
+          btn.disabled = false;
+          btn.textContent = 'Sign In';
+        }
+      } catch (err) {
+        showAlert('Network error. Please try again.', 'danger');
+        btn.disabled = false;
+        btn.textContent = 'Sign In';
+      }
+    });
+  </script>
+</body>
+</html>

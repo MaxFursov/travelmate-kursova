@@ -1,0 +1,128 @@
+@startuml TravelMate_Class_Diagram
+!theme plain
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName Inter
+skinparam ClassBorderColor #2563EB
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassHeaderBackgroundColor #DBEAFE
+skinparam ArrowColor #2563EB
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #F59E0B
+
+title TravelMate — Class Diagram (Mongoose Models)
+
+' ── User ─────────────────────────────────────────────────────────
+class User {
+  + _id        : ObjectId
+  + name       : String  <<required>>
+  + email      : String  <<required, unique>>
+  + password   : String  <<required, hashed>>
+  + bio        : String
+  + preferredCurrency : String <<USD|EUR|UAH|GBP>>
+  + role       : String  <<user|admin>>
+  + createdAt  : Date
+  --
+  + comparePassword(candidate: String) : Promise<Boolean>
+  + toJSON() : Object
+  .. Mongoose hooks ..
+  ~ pre('save') : hashPassword()
+}
+
+' ── Trip ─────────────────────────────────────────────────────────
+class Trip {
+  + _id         : ObjectId
+  + title       : String  <<required>>
+  + description : String
+  + country     : String  <<required>>
+  + city        : String  <<required>>
+  + startDate   : Date    <<required>>
+  + endDate     : Date    <<required>>
+  + type        : String  <<vacation|business|adventure|cultural|backpacking>>
+  + status      : String  <<draft|upcoming|active|completed>>
+  + budget      : BudgetObject
+  + destinations: ObjectId[]  <<ref: Destination>>
+  + owner       : ObjectId    <<ref: User, required>>
+  + createdAt   : Date
+  + updatedAt   : Date
+  --
+  + durationDays : Number  <<virtual>>
+  .. Mongoose hooks ..
+  ~ pre('save') : setUpdatedAt()
+}
+
+class BudgetObject {
+  + total    : Number
+  + currency : String <<USD|EUR|UAH|GBP>>
+  + breakdown: BudgetBreakdown
+}
+
+class BudgetBreakdown {
+  + accommodation : { planned: Number, actual: Number }
+  + transport     : { planned: Number, actual: Number }
+  + food          : { planned: Number, actual: Number }
+  + activities    : { planned: Number, actual: Number }
+  + other         : { planned: Number, actual: Number }
+}
+
+' ── Destination ──────────────────────────────────────────────────
+class Destination {
+  + _id           : ObjectId
+  + city          : String <<required>>
+  + country       : String <<required>>
+  + arrivalDate   : Date
+  + departureDate : Date
+  + accommodation : String
+  + notes         : String
+  + trip          : ObjectId <<ref: Trip, required>>
+  + createdAt     : Date
+  + updatedAt     : Date
+}
+
+' ── ItineraryItem ────────────────────────────────────────────────
+class ItineraryItem {
+  + _id      : ObjectId
+  + trip     : ObjectId <<ref: Trip, required>>
+  + day      : Number   <<required, min:1>>
+  + date     : Date
+  + time     : String
+  + activity : String   <<required>>
+  + location : String
+  + notes    : String
+  + category : String   <<transport|accommodation|food|sightseeing|activity|other>>
+  + createdAt: Date
+  + updatedAt: Date
+  --
+  .. Index ..
+  ~ index(trip, day)
+}
+
+' ── Relationships ─────────────────────────────────────────────────
+User          "1" o-- "0..*" Trip          : owns >
+Trip          "1" o-- "0..*" Destination   : has >
+Trip          "1" o-- "0..*" ItineraryItem : contains >
+Trip          *-- BudgetObject             : embeds >
+BudgetObject  *-- BudgetBreakdown          : embeds >
+
+note on link
+  owner field is
+  required ObjectId ref
+end note
+
+note right of User
+  Password hashed with bcrypt
+  (12 salt rounds) in pre-save hook.
+  toJSON() strips password field.
+end note
+
+note right of Trip
+  durationDays virtual:
+  ceil((endDate - startDate) / 86400000)
+  Status auto-set to 'draft' on create.
+end note
+
+note bottom of ItineraryItem
+  Compound index { trip, day }
+  enables fast day-range queries.
+end note
+
+@enduml

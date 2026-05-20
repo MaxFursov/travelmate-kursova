@@ -1,0 +1,122 @@
+@startuml TravelMate_Component_Diagram
+!theme plain
+skinparam backgroundColor #F8FAFC
+skinparam componentStyle rectangle
+skinparam defaultFontName Inter
+skinparam ArrowColor #2563EB
+skinparam ComponentBorderColor #94A3B8
+skinparam ComponentBackgroundColor #FFFFFF
+skinparam PackageBorderColor #CBD5E1
+skinparam PackageBackgroundColor #F1F5F9
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #F59E0B
+
+title TravelMate — Component Diagram
+
+' ── Client (Browser) ─────────────────────────────────────────────
+package "Browser (Client)" {
+  [index.html\n(Landing Page)] as Landing
+  [dashboard.html\n(My Trips)] as Dashboard
+  [trip-create.html\n(Create Trip)] as CreateTrip
+  [trip-detail.html\n(Trip Details)] as TripDetail
+  [profile.html\n(User Profile)] as Profile
+  [login.html / register.html\n(Auth Pages)] as AuthPages
+
+  [style.css\n(Stylesheet)] as CSS
+  [main.js\n(Client Logic)] as ClientJS
+}
+
+' ── Web Server (Express.js) ───────────────────────────────────────
+package "Web Server (Node.js + Express.js)" {
+
+  package "Middleware" {
+    [helmet\n(Security Headers)] as Helmet
+    [cors\n(Cross-Origin)] as CORS
+    [express-session\n(Session Store)] as Session
+    [express-rate-limit\n(Rate Limiter)] as RateLimit
+    [auth.js\n(isAuthenticated,\nhasRole, isOwner)] as AuthMW
+  }
+
+  package "Routes" {
+    [/auth\n(auth.js)] as AuthRoute
+    [/api/trips\n(trips.js)] as TripsRoute
+    [/api/destinations\n(destinations.js)] as DestRoute
+  }
+
+  package "Auth Module" {
+    [Passport.js\n(LocalStrategy)] as Passport
+    [bcrypt\n(Password Hashing)] as Bcrypt
+    [connect-mongo\n(Session Storage)] as MongoSession
+  }
+
+  [express-validator\n(Input Validation)] as Validator
+  [static files\n(/public)] as StaticFiles
+}
+
+' ── Database Layer ────────────────────────────────────────────────
+package "Database (MongoDB)" {
+  database "MongoDB" {
+    [users\ncollection] as UsersCol
+    [trips\ncollection] as TripsCol
+    [destinations\ncollection] as DestCol
+    [itineraryitems\ncollection] as ItinCol
+    [sessions\ncollection] as SessionsCol
+  }
+
+  package "Mongoose Models" {
+    [User.js] as UserModel
+    [Trip.js] as TripModel
+    [Destination.js] as DestModel
+    [ItineraryItem.js] as ItinModel
+  }
+}
+
+' ── Connections: Browser → Server ────────────────────────────────
+Landing    --> StaticFiles : HTTP GET
+Dashboard  --> TripsRoute  : GET /api/trips
+CreateTrip --> TripsRoute  : POST /api/trips
+TripDetail --> TripsRoute  : GET/PUT/DELETE /api/trips/:id
+TripDetail --> DestRoute   : POST/DELETE destinations
+Profile    --> AuthRoute   : PUT /auth/profile
+AuthPages  --> AuthRoute   : POST /auth/login\nPOST /auth/register
+
+ClientJS --> CSS : applies styles
+
+' ── Middleware chain ─────────────────────────────────────────────
+AuthRoute  --> Helmet   : passes through
+TripsRoute --> RateLimit : rate limited
+TripsRoute --> AuthMW   : protected route
+DestRoute  --> AuthMW   : protected route
+
+' ── Auth flow ────────────────────────────────────────────────────
+AuthRoute --> Passport  : authenticate
+AuthRoute --> Validator : validate input
+Passport  --> Bcrypt    : verify password
+Passport  --> Session   : serialize user
+Session   --> MongoSession : persist session
+
+' ── Models → Collections ─────────────────────────────────────────
+UserModel --> UsersCol
+TripModel --> TripsCol
+DestModel --> DestCol
+ItinModel --> ItinCol
+MongoSession --> SessionsCol
+
+' ── Routes → Models ──────────────────────────────────────────────
+AuthRoute  --> UserModel
+TripsRoute --> TripModel
+TripsRoute --> DestModel
+DestRoute  --> DestModel
+
+note right of AuthMW
+  Checks req.isAuthenticated()
+  Returns 401 JSON for API calls
+  Redirects to /login.html for pages
+end note
+
+note bottom of MongoSession
+  Sessions TTL: 7 days
+  touchAfter: 24h (lazy update)
+end note
+
+@enduml

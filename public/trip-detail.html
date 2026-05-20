@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Trip details — TravelMate.">
+  <title>Trip Details — TravelMate</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="page-wrapper">
+
+  <!-- ── Navbar ──────────────────────────────────────────────── -->
+  <nav class="navbar">
+    <div class="container">
+      <a class="navbar-brand" href="/">
+        <span class="brand-icon">✈</span>
+        TravelMate
+      </a>
+      <button class="hamburger" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="navbar-nav">
+        <li><a href="/dashboard.html">Dashboard</a></li>
+        <li><a href="/trip-create.html">+ New Trip</a></li>
+        <li><a href="/profile.html">Profile</a></li>
+        <li><a href="#" class="btn btn-ghost btn-sm logout-btn">Logout</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ── Trip header ─────────────────────────────────────────── -->
+  <div class="trip-detail-header">
+    <div class="container">
+      <a href="/dashboard.html" style="color:rgba(255,255,255,0.7); font-size:0.875rem; display:inline-flex; align-items:center; gap:0.35rem; margin-bottom:1rem;">
+        ← Back to My Trips
+      </a>
+      <div style="display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:1rem;">
+        <div>
+          <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:0.5rem; flex-wrap:wrap;">
+            <h1 id="tripTitle">Loading…</h1>
+            <span id="tripStatusBadge" class="badge badge-primary" style="display:none;"></span>
+            <span id="tripTypeBadge"   class="badge badge-neutral"  style="display:none;"></span>
+          </div>
+          <div class="meta" id="tripHeaderMeta">
+            <span>Loading trip data…</span>
+          </div>
+        </div>
+        <div class="trip-detail-actions">
+          <button class="btn btn-danger btn-sm" id="deleteTripBtn">🗑 Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Main content ────────────────────────────────────────── -->
+  <main class="main-content">
+    <div class="container">
+
+      <!-- Alert container -->
+      <div id="alertContainer"></div>
+
+      <!-- Loading spinner -->
+      <div id="loadingState" style="text-align:center; padding:3rem; color:var(--text-light);">
+        <div style="font-size:2rem; animation:spin 1s linear infinite; display:inline-block;">⟳</div>
+        <p style="margin-top:0.5rem;">Loading trip…</p>
+      </div>
+
+      <!-- Trip content (hidden until loaded) -->
+      <div id="tripContent" style="display:none;">
+        <div class="tabs">
+          <div class="tab-nav">
+            <button class="tab-btn active" data-tab="overview">📋 Overview</button>
+            <button class="tab-btn" data-tab="destinations">📍 Destinations</button>
+            <button class="tab-btn" data-tab="budget">💰 Budget</button>
+            <button class="tab-btn" data-tab="itinerary">📅 Itinerary</button>
+          </div>
+
+          <!-- ── Overview tab ──────────────────────────────────── -->
+          <div id="tab-overview" class="tab-panel active">
+
+            <div class="stats-grid">
+              <div class="stat-card">
+                <span class="value" id="statDays">—</span>
+                <span class="label">Days</span>
+              </div>
+              <div class="stat-card">
+                <span class="value" id="statBudget">—</span>
+                <span class="label">Total Budget</span>
+              </div>
+              <div class="stat-card">
+                <span class="value" id="statDests">—</span>
+                <span class="label">Destinations</span>
+              </div>
+              <div class="stat-card">
+                <span class="value" id="statUntil" style="color:var(--accent);">—</span>
+                <span class="label" id="statUntilLabel">Days Until Trip</span>
+              </div>
+            </div>
+
+            <div style="margin-bottom:1.5rem;">
+              <h4 style="margin-bottom:0.75rem;">About this trip</h4>
+              <p id="tripDescription" style="color:var(--text-light); line-height:1.7;">No description provided.</p>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+              <div style="background:var(--bg); border:1px solid var(--border); border-radius:var(--radius); padding:1rem;">
+                <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-light); margin-bottom:0.5rem;">Trip Type</div>
+                <div style="font-weight:600;" id="infoType">—</div>
+              </div>
+              <div style="background:var(--bg); border:1px solid var(--border); border-radius:var(--radius); padding:1rem;">
+                <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-light); margin-bottom:0.5rem;">Status</div>
+                <div style="font-weight:600; color:var(--primary);" id="infoStatus">—</div>
+              </div>
+              <div style="background:var(--bg); border:1px solid var(--border); border-radius:var(--radius); padding:1rem;">
+                <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-light); margin-bottom:0.5rem;">Start Date</div>
+                <div style="font-weight:600;" id="infoStart">—</div>
+              </div>
+              <div style="background:var(--bg); border:1px solid var(--border); border-radius:var(--radius); padding:1rem;">
+                <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-light); margin-bottom:0.5rem;">End Date</div>
+                <div style="font-weight:600;" id="infoEnd">—</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── Destinations tab ──────────────────────────────── -->
+          <div id="tab-destinations" class="tab-panel">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1.25rem;">
+              <h4 style="margin:0;">Trip Destinations (<span id="destCount">0</span>)</h4>
+              <button class="btn btn-primary btn-sm" id="addDestBtn">＋ Add Destination</button>
+            </div>
+
+            <!-- Inline add-destination form -->
+            <div id="addDestForm" style="display:none; background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius); padding:1.25rem; margin-bottom:1.25rem;">
+              <h5 style="margin:0 0 1rem;">New Destination</h5>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="destCity">City <span class="req">*</span></label>
+                  <input type="text" id="destCity" class="form-control" placeholder="e.g. Rome">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="destCountry">Country <span class="req">*</span></label>
+                  <input type="text" id="destCountry" class="form-control" placeholder="e.g. Italy">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="destArrival">Arrival date</label>
+                  <input type="date" id="destArrival" class="form-control">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="destDeparture">Departure date</label>
+                  <input type="date" id="destDeparture" class="form-control">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="destAccommodation">Accommodation</label>
+                <input type="text" id="destAccommodation" class="form-control" placeholder="Hotel name, address…">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="destNotes">Notes</label>
+                <textarea id="destNotes" class="form-control" rows="2" placeholder="Things to do, see, or remember…"></textarea>
+              </div>
+              <div class="form-actions" style="justify-content:flex-start; margin-top:0.75rem;">
+                <button type="button" class="btn btn-primary btn-sm" id="saveDestBtn">Save Destination</button>
+                <button type="button" class="btn btn-ghost btn-sm"   id="cancelDestBtn">Cancel</button>
+              </div>
+            </div>
+
+            <div id="destinationsList"></div>
+          </div>
+
+          <!-- ── Budget tab ────────────────────────────────────── -->
+          <div id="tab-budget" class="tab-panel">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1.25rem;">
+              <h4 style="margin:0;">Budget Tracker</h4>
+              <div style="font-size:0.875rem; color:var(--text-light);">Currency: <strong id="budgetCurrency">—</strong></div>
+            </div>
+
+            <div class="stats-grid" style="margin-bottom:1.5rem;">
+              <div class="stat-card">
+                <span class="value" id="budgetTotal">—</span>
+                <span class="label">Total Budget</span>
+              </div>
+              <div class="stat-card">
+                <span class="value" id="budgetPlanned" style="color:var(--secondary);">—</span>
+                <span class="label">Planned Spend</span>
+              </div>
+              <div class="stat-card">
+                <span class="value" id="budgetActual" style="color:var(--accent);">—</span>
+                <span class="label">Actual So Far</span>
+              </div>
+              <div class="stat-card">
+                <span class="value" id="budgetRemaining" style="color:var(--primary);">—</span>
+                <span class="label">Remaining</span>
+              </div>
+            </div>
+
+            <div style="overflow-x:auto;">
+              <table class="budget-table">
+                <thead>
+                  <tr>
+                    <th>Category</th>
+                    <th>Planned</th>
+                    <th>Actual</th>
+                    <th>Remaining</th>
+                    <th>Progress</th>
+                  </tr>
+                </thead>
+                <tbody id="budgetTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- ── Itinerary tab ─────────────────────────────────── -->
+          <div id="tab-itinerary" class="tab-panel">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1.25rem;">
+              <h4 style="margin:0;">Day-by-Day Itinerary</h4>
+            </div>
+            <div style="text-align:center; padding:3rem 1rem; color:var(--text-light);">
+              <div style="font-size:3rem; margin-bottom:1rem;">📅</div>
+              <h4 style="color:var(--text);">No itinerary items yet</h4>
+              <p>Day-by-day planning is coming soon. Use the Destinations tab to organise your stops.</p>
+            </div>
+          </div>
+
+        </div><!-- /tabs -->
+      </div><!-- /tripContent -->
+
+    </div>
+  </main>
+
+  <!-- ── Footer ───────────────────────────────────────────────── -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <p>&copy; 2025 TravelMate. University coursework project.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+  <script>
+    const STATUS_LABELS  = { draft:'Draft', upcoming:'Upcoming', active:'Active', completed:'Completed' };
+    const STATUS_BADGES  = { draft:'badge-neutral', upcoming:'badge-primary', active:'badge-secondary', completed:'badge-neutral' };
+    const TYPE_ICONS     = { vacation:'🏖', business:'💼', adventure:'🧗', cultural:'🏛', backpacking:'🎒' };
+    const BUDGET_CATS    = [
+      ['accommodation','🏨 Accommodation'],
+      ['transport','✈ Transport'],
+      ['food','🍽 Food'],
+      ['activities','🎭 Activities'],
+      ['other','📦 Other']
+    ];
+
+    let currentTrip = null;
+    let tripId      = null;
+
+    function esc(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+    function fmtDate(iso) {
+      if (!iso) return '—';
+      return new Date(iso).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' });
+    }
+    function fmtMoney(val, cur) {
+      if (val === undefined || val === null) return '—';
+      return `${Number(val).toLocaleString()} ${cur || 'USD'}`;
+    }
+
+    function populateHeader(trip) {
+      document.title = `${trip.title} — TravelMate`;
+      document.getElementById('tripTitle').textContent = trip.title;
+
+      const sb = document.getElementById('tripStatusBadge');
+      sb.textContent = STATUS_LABELS[trip.status] || trip.status;
+      sb.className   = `badge ${STATUS_BADGES[trip.status] || 'badge-neutral'}`;
+      sb.style.display = '';
+
+      const tb = document.getElementById('tripTypeBadge');
+      tb.textContent   = `${TYPE_ICONS[trip.type] || ''} ${trip.type || 'trip'}`.trim();
+      tb.style.display = '';
+
+      const cur    = trip.budget?.currency || 'USD';
+      const budget = trip.budget?.total ? fmtMoney(trip.budget.total, cur) : 'No budget set';
+      const dests  = trip.destinations?.length || 0;
+      const meta   = document.getElementById('tripHeaderMeta');
+      meta.innerHTML = [
+        trip.startDate ? `<span>📅 ${fmtDate(trip.startDate)} – ${fmtDate(trip.endDate)}</span>` : '',
+        trip.country   ? `<span>📍 ${esc(trip.country)}</span>`                                   : '',
+        `<span>💰 ${budget}</span>`,
+        dests          ? `<span>🗺️ ${dests} destination${dests !== 1 ? 's' : ''}</span>`          : ''
+      ].filter(Boolean).join('');
+    }
+
+    function populateOverview(trip) {
+      const start = trip.startDate ? new Date(trip.startDate) : null;
+      const end   = trip.endDate   ? new Date(trip.endDate)   : null;
+      const days  = (start && end) ? Math.round((end - start) / 86400000) : '—';
+      document.getElementById('statDays').textContent = days;
+
+      const cur = trip.budget?.currency || 'USD';
+      document.getElementById('statBudget').textContent = trip.budget?.total ? fmtMoney(trip.budget.total, cur) : '—';
+      document.getElementById('statDests').textContent  = trip.destinations?.length || 0;
+
+      const untilEl    = document.getElementById('statUntil');
+      const untilLabel = document.getElementById('statUntilLabel');
+      if (start) {
+        const diff = Math.round((start - new Date()) / 86400000);
+        if (diff > 0)       { untilEl.textContent = diff;       untilLabel.textContent = 'Days Until Trip'; }
+        else if (diff === 0){ untilEl.textContent = 'Today!';   untilLabel.textContent = 'Starts Today';   }
+        else                { untilEl.textContent = 'Past';     untilLabel.textContent = 'Status';          }
+      }
+
+      document.getElementById('tripDescription').textContent = trip.description || 'No description provided.';
+      document.getElementById('infoType').textContent   = `${TYPE_ICONS[trip.type] || ''} ${trip.type || '—'}`.trim();
+      document.getElementById('infoStatus').textContent = STATUS_LABELS[trip.status] || trip.status;
+      document.getElementById('infoStart').textContent  = fmtDate(trip.startDate);
+      document.getElementById('infoEnd').textContent    = fmtDate(trip.endDate);
+    }
+
+    function renderDestinations(trip) {
+      const list   = document.getElementById('destinationsList');
+      const countEl = document.getElementById('destCount');
+      const dests  = trip.destinations || [];
+      countEl.textContent = dests.length;
+
+      if (dests.length === 0) {
+        list.innerHTML = `<div style="text-align:center; padding:2rem; color:var(--text-light);">
+          <div style="font-size:2rem; margin-bottom:0.5rem;">📍</div>
+          <p>No destinations added yet. Click ＋ Add Destination to get started.</p>
+        </div>`;
+        return;
+      }
+
+      list.innerHTML = dests.map((d, i) => `
+        <div class="destination-card" id="dest-${esc(d._id)}">
+          <div>
+            <h4>📍 ${esc(d.city)}, ${esc(d.country)}</h4>
+            ${d.arrivalDate || d.departureDate
+              ? `<div class="dest-meta" style="margin-bottom:0.25rem;">📅 ${fmtDate(d.arrivalDate)} – ${fmtDate(d.departureDate)}</div>`
+              : ''}
+            ${d.accommodation ? `<div class="dest-meta">🏨 ${esc(d.accommodation)}</div>` : ''}
+            ${d.notes ? `<div style="font-size:0.8rem; color:var(--text-light); margin-top:0.5rem;">${esc(d.notes)}</div>` : ''}
+          </div>
+          <div style="display:flex; flex-direction:column; gap:0.5rem; align-items:flex-end;">
+            <span class="badge badge-primary">Stop ${i + 1}</span>
+            <button class="btn btn-ghost btn-sm remove-dest-btn"
+              data-dest-id="${esc(d._id)}"
+              style="color:var(--danger);">Remove</button>
+          </div>
+        </div>`).join('');
+
+      list.querySelectorAll('.remove-dest-btn').forEach(btn =>
+        btn.addEventListener('click', () => removeDestination(btn.dataset.destId))
+      );
+    }
+
+    function populateBudget(trip) {
+      const b   = trip.budget || {};
+      const cur = b.currency || 'USD';
+      document.getElementById('budgetCurrency').textContent = cur;
+
+      const total = b.total || 0;
+      document.getElementById('budgetTotal').textContent = fmtMoney(total, cur);
+
+      const bd = b.breakdown || {};
+      let totalPlanned = 0, totalActual = 0;
+      BUDGET_CATS.forEach(([key]) => {
+        totalPlanned += bd[key]?.planned || 0;
+        totalActual  += bd[key]?.actual  || 0;
+      });
+      document.getElementById('budgetPlanned').textContent   = fmtMoney(totalPlanned, cur);
+      document.getElementById('budgetActual').textContent    = fmtMoney(totalActual,  cur);
+      document.getElementById('budgetRemaining').textContent = fmtMoney(Math.max(0, total - totalActual), cur);
+
+      const rows = BUDGET_CATS.map(([key, label]) => {
+        const planned = bd[key]?.planned || 0;
+        const actual  = bd[key]?.actual  || 0;
+        const rem     = Math.max(0, planned - actual);
+        const pct     = planned > 0 ? Math.min(100, Math.round((actual / planned) * 100)) : 0;
+        return `<tr>
+          <td>${label}</td>
+          <td>${fmtMoney(planned, cur)}</td>
+          <td>${fmtMoney(actual,  cur)}</td>
+          <td style="color:var(--secondary);">${fmtMoney(rem, cur)}</td>
+          <td><div class="progress-bar-wrap"><div class="progress-bar" style="width:${pct}%;"></div></div></td>
+        </tr>`;
+      });
+      const grandRem = Math.max(0, totalPlanned - totalActual);
+      const grandPct = totalPlanned > 0 ? Math.min(100, Math.round((totalActual / totalPlanned) * 100)) : 0;
+      rows.push(`<tr>
+        <td><strong>Total</strong></td>
+        <td><strong>${fmtMoney(totalPlanned, cur)}</strong></td>
+        <td><strong>${fmtMoney(totalActual,  cur)}</strong></td>
+        <td><strong style="color:var(--secondary);">${fmtMoney(grandRem, cur)}</strong></td>
+        <td><div class="progress-bar-wrap"><div class="progress-bar" style="width:${grandPct}%;"></div></div></td>
+      </tr>`);
+      document.getElementById('budgetTableBody').innerHTML = rows.join('');
+    }
+
+    async function removeDestination(destId) {
+      if (!confirm('Remove this destination?')) return;
+      try {
+        const res = await fetch(`/api/trips/${tripId}/destinations/${destId}`, {
+          method: 'DELETE', credentials: 'same-origin'
+        });
+        if (!res.ok) throw new Error('Failed');
+        currentTrip.destinations = currentTrip.destinations.filter(d => d._id !== destId);
+        renderDestinations(currentTrip);
+        populateHeader(currentTrip);
+        populateOverview(currentTrip);
+        showAlert('Destination removed.', 'success');
+      } catch {
+        showAlert('Failed to remove destination.', 'danger');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      tripId = new URLSearchParams(location.search).get('id');
+      if (!tripId) { location.href = '/dashboard.html'; return; }
+
+      // Auth guard
+      try {
+        const ar = await fetch('/auth/status', { credentials: 'same-origin' });
+        if (!ar.ok) { location.href = '/login.html'; return; }
+        const { authenticated } = await ar.json();
+        if (!authenticated)    { location.href = '/login.html'; return; }
+      } catch { location.href = '/login.html'; return; }
+
+      // Load trip
+      try {
+        const res = await fetch(`/api/trips/${tripId}`, { credentials: 'same-origin' });
+        if (res.status === 401) { location.href = '/login.html';   return; }
+        if (res.status === 404) { location.href = '/dashboard.html'; return; }
+        if (!res.ok) throw new Error('Failed to load trip');
+
+        const { trip } = await res.json();
+        currentTrip = trip;
+
+        populateHeader(trip);
+        populateOverview(trip);
+        renderDestinations(trip);
+        populateBudget(trip);
+
+        document.getElementById('loadingState').style.display = 'none';
+        document.getElementById('tripContent').style.display  = '';
+      } catch {
+        document.getElementById('loadingState').innerHTML =
+          `<p style="color:var(--danger);">Failed to load trip.
+           <a href="/dashboard.html">← Back to Dashboard</a></p>`;
+      }
+
+      // Delete trip
+      document.getElementById('deleteTripBtn').addEventListener('click', async () => {
+        if (!confirm('Delete this trip? This cannot be undone.')) return;
+        try {
+          const res = await fetch(`/api/trips/${tripId}`, { method:'DELETE', credentials:'same-origin' });
+          if (res.ok) {
+            showAlert('Trip deleted.', 'success');
+            setTimeout(() => location.href = '/dashboard.html', 800);
+          } else {
+            showAlert('Failed to delete trip.', 'danger');
+          }
+        } catch { showAlert('Network error.', 'danger'); }
+      });
+
+      // Add-destination form toggle
+      document.getElementById('addDestBtn').addEventListener('click', () => {
+        document.getElementById('addDestForm').style.display = 'block';
+        document.getElementById('addDestBtn').style.display  = 'none';
+      });
+      document.getElementById('cancelDestBtn').addEventListener('click', () => {
+        document.getElementById('addDestForm').style.display = 'none';
+        document.getElementById('addDestBtn').style.display  = '';
+      });
+
+      // Save destination
+      document.getElementById('saveDestBtn').addEventListener('click', async () => {
+        const city    = document.getElementById('destCity').value.trim();
+        const country = document.getElementById('destCountry').value.trim();
+        if (!city || !country) { showAlert('City and country are required.', 'danger'); return; }
+
+        const btn = document.getElementById('saveDestBtn');
+        btn.disabled = true; btn.textContent = 'Saving…';
+
+        try {
+          const payload = {
+            city, country,
+            arrivalDate:   document.getElementById('destArrival').value    || undefined,
+            departureDate: document.getElementById('destDeparture').value  || undefined,
+            accommodation: document.getElementById('destAccommodation').value.trim() || undefined,
+            notes:         document.getElementById('destNotes').value.trim()         || undefined
+          };
+          const res  = await fetch(`/api/trips/${tripId}/destinations`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.errors?.[0]?.msg || data.error || 'Failed');
+
+          currentTrip.destinations.push(data.destination);
+          renderDestinations(currentTrip);
+          populateHeader(currentTrip);
+          populateOverview(currentTrip);
+
+          document.getElementById('addDestForm').style.display = 'none';
+          document.getElementById('addDestBtn').style.display  = '';
+          ['destCity','destCountry','destArrival','destDeparture','destAccommodation','destNotes']
+            .forEach(id => { document.getElementById(id).value = ''; });
+          showAlert('Destination added.', 'success');
+        } catch (err) {
+          showAlert(err.message || 'Failed to add destination.', 'danger');
+        } finally {
+          btn.disabled = false; btn.textContent = 'Save Destination';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

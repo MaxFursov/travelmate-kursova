@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Your TravelMate profile settings.">
+  <title>Profile — TravelMate</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="page-wrapper">
+
+  <!-- ── Navbar ──────────────────────────────────────────────── -->
+  <nav class="navbar">
+    <div class="container">
+      <a class="navbar-brand" href="/">
+        <span class="brand-icon">✈</span>
+        TravelMate
+      </a>
+      <button class="hamburger" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="navbar-nav">
+        <li><a href="/dashboard.html">Dashboard</a></li>
+        <li><a href="/trip-create.html">+ New Trip</a></li>
+        <li><a href="/profile.html" class="active">Profile</a></li>
+        <li><a href="#" class="btn btn-ghost btn-sm logout-btn">Logout</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ── Main content ────────────────────────────────────────── -->
+  <main class="main-content profile-page">
+    <div class="container" style="max-width: 900px;">
+
+      <!-- Alert container -->
+      <div id="alertContainer"></div>
+
+      <!-- Profile header -->
+      <div class="profile-header">
+        <div class="avatar" id="avatarCircle">JD</div>
+        <div>
+          <h2 id="profileName">John Doe</h2>
+          <p id="profileEmail">john.doe@example.com</p>
+          <p class="since" id="memberSince">Member since — &nbsp;·&nbsp; — trips planned</p>
+        </div>
+      </div>
+
+      <div class="profile-grid">
+
+        <!-- Left column: edit profile + change password -->
+        <div style="display:flex; flex-direction:column; gap:1.5rem;">
+
+          <!-- Edit profile -->
+          <div class="form-section">
+            <div class="form-section-title">👤 Edit Profile</div>
+
+            <form id="profileForm" novalidate>
+
+              <div class="form-group">
+                <label class="form-label" for="name">
+                  Full name <span class="req">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="name"
+                  name="name"
+                  class="form-control"
+                  value="John Doe"
+                  required
+                >
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="email">
+                  Email address <span class="req">*</span>
+                </label>
+                <input
+                  type="email"
+                  id="email"
+                  name="email"
+                  class="form-control"
+                  value="john.doe@example.com"
+                  required
+                >
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="bio">Bio</label>
+                <textarea
+                  id="bio"
+                  name="bio"
+                  class="form-control"
+                  rows="3"
+                  placeholder="Tell us a little about yourself and your travel style…"
+                  maxlength="500"
+                  data-maxlength="500"
+                >Adventure seeker and culture enthusiast. Love exploring new cities and tasting local cuisine.</textarea>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="preferredCurrency">Preferred currency</label>
+                <select id="preferredCurrency" name="preferredCurrency" class="form-control">
+                  <option value="USD" selected>🇺🇸 USD — US Dollar</option>
+                  <option value="EUR">🇪🇺 EUR — Euro</option>
+                  <option value="UAH">🇺🇦 UAH — Ukrainian Hryvnia</option>
+                  <option value="GBP">🇬🇧 GBP — British Pound</option>
+                </select>
+              </div>
+
+              <div class="form-actions" style="justify-content:flex-start;">
+                <button type="submit" class="btn btn-primary" id="saveProfileBtn">
+                  Save Changes
+                </button>
+                <button type="reset" class="btn btn-ghost">Reset</button>
+              </div>
+
+            </form>
+          </div>
+
+          <!-- Change password -->
+          <div class="form-section">
+            <div class="form-section-title">🔒 Change Password</div>
+
+            <form id="passwordForm" novalidate>
+
+              <div class="form-group">
+                <label class="form-label" for="currentPassword">
+                  Current password <span class="req">*</span>
+                </label>
+                <input
+                  type="password"
+                  id="currentPassword"
+                  name="currentPassword"
+                  class="form-control"
+                  placeholder="Enter your current password"
+                  required
+                >
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="newPassword">
+                    New password <span class="req">*</span>
+                  </label>
+                  <input
+                    type="password"
+                    id="newPassword"
+                    name="newPassword"
+                    class="form-control"
+                    placeholder="Min. 6 characters"
+                    minlength="6"
+                    required
+                  >
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="confirmNewPassword">
+                    Confirm new password <span class="req">*</span>
+                  </label>
+                  <input
+                    type="password"
+                    id="confirmNewPassword"
+                    name="confirmNewPassword"
+                    class="form-control"
+                    placeholder="Repeat new password"
+                    required
+                  >
+                </div>
+              </div>
+
+              <div class="form-actions" style="justify-content:flex-start;">
+                <button type="submit" class="btn btn-primary" id="changePasswordBtn">
+                  Update Password
+                </button>
+              </div>
+
+            </form>
+          </div>
+
+        </div><!-- /left column -->
+
+        <!-- Right column: stats + danger zone -->
+        <div style="display:flex; flex-direction:column; gap:1.5rem;">
+
+          <!-- Travel stats -->
+          <div class="form-section">
+            <div class="form-section-title">📊 Travel Stats</div>
+            <div style="display:flex; flex-direction:column; gap:0.75rem;">
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:0.75rem; background:var(--bg); border-radius:var(--radius); border:1px solid var(--border);">
+                <span style="font-size:0.9rem; color:var(--text-light);">Total trips</span>
+                <span id="statTotal" style="font-weight:700; color:var(--primary);">—</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:0.75rem; background:var(--bg); border-radius:var(--radius); border:1px solid var(--border);">
+                <span style="font-size:0.9rem; color:var(--text-light);">Completed trips</span>
+                <span id="statCompleted" style="font-weight:700; color:var(--secondary);">—</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:0.75rem; background:var(--bg); border-radius:var(--radius); border:1px solid var(--border);">
+                <span style="font-size:0.9rem; color:var(--text-light);">Upcoming trips</span>
+                <span id="statUpcoming" style="font-weight:700; color:var(--accent);">—</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:0.75rem; background:var(--bg); border-radius:var(--radius); border:1px solid var(--border);">
+                <span style="font-size:0.9rem; color:var(--text-light);">Countries visited</span>
+                <span id="statCountries" style="font-weight:700; color:var(--primary);">—</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:0.75rem; background:var(--bg); border-radius:var(--radius); border:1px solid var(--border);">
+                <span style="font-size:0.9rem; color:var(--text-light);">Total days travelled</span>
+                <span id="statDays" style="font-weight:700; color:var(--primary);">—</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Danger zone -->
+          <div class="danger-zone">
+            <h3>⚠ Danger Zone</h3>
+            <p>
+              Permanently delete your account and all associated trip data.
+              This action <strong>cannot be undone</strong>.
+            </p>
+            <button class="btn btn-danger btn-sm" id="deleteAccountBtn">
+              Delete My Account
+            </button>
+          </div>
+
+        </div><!-- /right column -->
+
+      </div><!-- /profile-grid -->
+    </div>
+  </main>
+
+  <!-- ── Footer ───────────────────────────────────────────────── -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <p>&copy; 2025 TravelMate. University coursework project.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const r = await fetch('/auth/status', { credentials: 'same-origin' });
+        if (!r.ok) { location.href = '/login.html'; return; }
+        const { authenticated, user } = await r.json();
+        if (!authenticated) { location.href = '/login.html'; return; }
+
+        document.getElementById('name').value  = user.name  || '';
+        document.getElementById('email').value = user.email || '';
+        document.getElementById('bio').value   = user.bio   || '';
+        if (user.preferredCurrency) {
+          document.getElementById('preferredCurrency').value = user.preferredCurrency;
+        }
+
+        const initials = (user.name || '').trim().split(' ')
+          .map(p => p[0]?.toUpperCase() || '').join('').slice(0, 2) || '?';
+        document.getElementById('avatarCircle').textContent  = initials;
+        document.getElementById('profileName').textContent   = user.name  || 'Your Name';
+        document.getElementById('profileEmail').textContent  = user.email || '';
+
+        const since = user.createdAt
+          ? new Date(user.createdAt).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
+          : '';
+
+        const tripsRes = await fetch('/api/trips', { credentials: 'same-origin' });
+        if (tripsRes.ok) {
+          const { trips } = await tripsRes.json();
+          const total     = trips.length;
+          const completed = trips.filter(t => t.status === 'completed').length;
+          const upcoming  = trips.filter(t => t.status === 'upcoming').length;
+          const countries = new Set(trips.map(t => t.country).filter(Boolean)).size;
+          const days      = trips.reduce((acc, t) => {
+            if (t.startDate && t.endDate)
+              acc += Math.max(0, Math.round((new Date(t.endDate) - new Date(t.startDate)) / 86400000));
+            return acc;
+          }, 0);
+
+          document.getElementById('memberSince').textContent =
+            `${since ? 'Member since ' + since + ' · ' : ''}${total} trip${total !== 1 ? 's' : ''} planned`;
+          document.getElementById('statTotal').textContent     = total;
+          document.getElementById('statCompleted').textContent = completed;
+          document.getElementById('statUpcoming').textContent  = upcoming;
+          document.getElementById('statCountries').textContent = countries;
+          document.getElementById('statDays').textContent      = days;
+        }
+      } catch { location.href = '/login.html'; }
+    });
+
+    // Update avatar initials from name field
+    document.getElementById('name').addEventListener('input', function () {
+      const parts = this.value.trim().split(' ');
+      const initials = parts.map(p => p[0]?.toUpperCase() || '').join('').slice(0, 2);
+      document.getElementById('avatarCircle').textContent = initials || '?';
+      document.getElementById('profileName').textContent = this.value.trim() || 'Your Name';
+    });
+
+    document.getElementById('email').addEventListener('input', function () {
+      document.getElementById('profileEmail').textContent = this.value.trim();
+    });
+
+    // Save profile
+    document.getElementById('profileForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const btn = document.getElementById('saveProfileBtn');
+      btn.disabled = true;
+      btn.textContent = 'Saving…';
+
+      const payload = {
+        name:              document.getElementById('name').value.trim(),
+        email:             document.getElementById('email').value.trim(),
+        bio:               document.getElementById('bio').value.trim(),
+        preferredCurrency: document.getElementById('preferredCurrency').value
+      };
+
+      try {
+        const res = await fetch('/auth/profile', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+          showAlert('Profile updated successfully.', 'success');
+        } else {
+          showAlert(data.errors?.[0]?.msg || data.error || 'Update failed.', 'danger');
+        }
+      } catch {
+        showAlert('Network error.', 'danger');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Save Changes';
+      }
+    });
+
+    // Change password
+    document.getElementById('passwordForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const btn = document.getElementById('changePasswordBtn');
+      const newPw  = document.getElementById('newPassword').value;
+      const confPw = document.getElementById('confirmNewPassword').value;
+
+      if (newPw !== confPw) {
+        showAlert('New passwords do not match.', 'danger'); return;
+      }
+      if (newPw.length < 6) {
+        showAlert('New password must be at least 6 characters.', 'danger'); return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Updating…';
+
+      try {
+        const res = await fetch('/auth/change-password', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({
+            currentPassword:  document.getElementById('currentPassword').value,
+            newPassword:      newPw,
+            confirmNewPassword: confPw
+          })
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+          showAlert('Password changed successfully.', 'success');
+          this.reset();
+        } else {
+          showAlert(data.errors?.[0]?.msg || data.error || 'Failed to change password.', 'danger');
+        }
+      } catch {
+        showAlert('Network error.', 'danger');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Update Password';
+      }
+    });
+
+    // Delete account
+    document.getElementById('deleteAccountBtn').addEventListener('click', async () => {
+      const confirmed = confirm(
+        'Are you absolutely sure?\n\nThis will permanently delete your account and ALL trip data. This cannot be undone.'
+      );
+      if (!confirmed) return;
+
+      try {
+        const res = await fetch('/auth/account', {
+          method: 'DELETE',
+          credentials: 'same-origin'
+        });
+        if (res.ok) {
+          showAlert('Account deleted. Redirecting…', 'success');
+          setTimeout(() => window.location.href = '/', 1200);
+        } else {
+          showAlert('Failed to delete account.', 'danger');
+        }
+      } catch {
+        showAlert('Network error.', 'danger');
+      }
+    });
+  </script>
+</body>
+</html>

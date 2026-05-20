@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Create a new trip on TravelMate.">
+  <title>Create New Trip — TravelMate</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="page-wrapper">
+
+  <!-- ── Navbar ──────────────────────────────────────────────── -->
+  <nav class="navbar">
+    <div class="container">
+      <a class="navbar-brand" href="/">
+        <span class="brand-icon">✈</span>
+        TravelMate
+      </a>
+      <button class="hamburger" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="navbar-nav">
+        <li><a href="/dashboard.html">Dashboard</a></li>
+        <li><a href="/trip-create.html" class="active">+ New Trip</a></li>
+        <li><a href="/profile.html">Profile</a></li>
+        <li><a href="#" class="btn btn-ghost btn-sm logout-btn">Logout</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ── Main content ────────────────────────────────────────── -->
+  <main class="main-content create-page">
+    <div class="container" style="max-width: 860px;">
+
+      <!-- Page header -->
+      <div class="page-header">
+        <div>
+          <h1>Create New Trip</h1>
+          <p class="text-muted" style="margin:0; font-size:0.9rem;">
+            Fill in the details below to start planning your adventure.
+          </p>
+        </div>
+        <a href="/dashboard.html" class="btn btn-ghost">← Back to Dashboard</a>
+      </div>
+
+      <!-- Alert container -->
+      <div id="alertContainer"></div>
+
+      <form id="createTripForm" novalidate>
+
+        <!-- ── Basic info ──────────────────────────────────────── -->
+        <div class="form-section">
+          <div class="form-section-title">🗺️ Basic Information</div>
+
+          <div class="form-group">
+            <label class="form-label" for="title">
+              Trip name <span class="req">*</span>
+            </label>
+            <input
+              type="text"
+              id="title"
+              name="title"
+              class="form-control"
+              placeholder="e.g. Summer in Italy 2025"
+              maxlength="200"
+              data-maxlength="200"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="description">Description</label>
+            <textarea
+              id="description"
+              name="description"
+              class="form-control"
+              placeholder="What's this trip about? Any special plans or goals…"
+              rows="3"
+              maxlength="2000"
+              data-maxlength="2000"
+            ></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="country">
+                Country <span class="req">*</span>
+              </label>
+              <input
+                type="text"
+                id="country"
+                name="country"
+                class="form-control"
+                placeholder="e.g. Italy"
+                required
+              >
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="city">
+                Main city <span class="req">*</span>
+              </label>
+              <input
+                type="text"
+                id="city"
+                name="city"
+                class="form-control"
+                placeholder="e.g. Rome"
+                required
+              >
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="startDate">
+                Start date <span class="req">*</span>
+              </label>
+              <input
+                type="date"
+                id="startDate"
+                name="startDate"
+                class="form-control"
+                required
+              >
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="endDate">
+                End date <span class="req">*</span>
+              </label>
+              <input
+                type="date"
+                id="endDate"
+                name="endDate"
+                class="form-control"
+                required
+              >
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="type">Trip type</label>
+              <select id="type" name="type" class="form-control">
+                <option value="vacation">🏖 Vacation</option>
+                <option value="business">💼 Business</option>
+                <option value="adventure">🧗 Adventure</option>
+                <option value="cultural">🏛 Cultural</option>
+                <option value="backpacking">🎒 Backpacking</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="status">Status</label>
+              <select id="status" name="status" class="form-control">
+                <option value="draft">Draft</option>
+                <option value="upcoming">Upcoming</option>
+                <option value="active">Active</option>
+                <option value="completed">Completed</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Destinations ───────────────────────────────────── -->
+        <div class="form-section">
+          <div class="form-section-title">📍 Destinations</div>
+          <p class="text-muted" style="font-size:0.875rem; margin-bottom:1rem;">
+            Add individual stops for this trip. You can add more after creating the trip.
+          </p>
+
+          <div id="destinationsContainer">
+            <!-- Dynamic rows added here by JS -->
+          </div>
+
+          <button type="button" id="addDestinationBtn" class="btn btn-ghost btn-sm">
+            ＋ Add Destination
+          </button>
+        </div>
+
+        <!-- ── Budget ─────────────────────────────────────────── -->
+        <div class="form-section">
+          <div class="form-section-title">💰 Budget</div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="declaredBudget">Total budget</label>
+              <input
+                type="number"
+                id="declaredBudget"
+                name="budget[total]"
+                class="form-control"
+                placeholder="0.00"
+                min="0"
+                step="0.01"
+              >
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="currency">Currency</label>
+              <select id="currency" name="budget[currency]" class="form-control">
+                <option value="USD">🇺🇸 USD — US Dollar</option>
+                <option value="EUR">🇪🇺 EUR — Euro</option>
+                <option value="UAH">🇺🇦 UAH — Ukrainian Hryvnia</option>
+                <option value="GBP">🇬🇧 GBP — British Pound</option>
+              </select>
+            </div>
+          </div>
+
+          <p style="font-size:0.85rem; color:var(--text-light); margin-bottom:0.875rem; font-weight:600;">
+            Budget breakdown (optional):
+          </p>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+            <div class="form-group">
+              <label class="form-label" for="budget_accommodation">🏨 Accommodation</label>
+              <input type="number" id="budget_accommodation" name="budget[breakdown][accommodation][planned]"
+                class="form-control" placeholder="0.00" min="0" step="0.01">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="budget_transport">✈ Transport</label>
+              <input type="number" id="budget_transport" name="budget[breakdown][transport][planned]"
+                class="form-control" placeholder="0.00" min="0" step="0.01">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="budget_food">🍽 Food</label>
+              <input type="number" id="budget_food" name="budget[breakdown][food][planned]"
+                class="form-control" placeholder="0.00" min="0" step="0.01">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="budget_activities">🎭 Activities</label>
+              <input type="number" id="budget_activities" name="budget[breakdown][activities][planned]"
+                class="form-control" placeholder="0.00" min="0" step="0.01">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="budget_other">📦 Other</label>
+              <input type="number" id="budget_other" name="budget[breakdown][other][planned]"
+                class="form-control" placeholder="0.00" min="0" step="0.01">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Breakdown total</label>
+              <input type="text" id="budgetTotal" class="form-control" readonly
+                placeholder="Auto-calculated" style="background:var(--bg); font-weight:700; color:var(--primary);">
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Actions ────────────────────────────────────────── -->
+        <div class="form-actions">
+          <a href="/dashboard.html" class="btn btn-ghost">Cancel</a>
+          <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+            ✈ Create Trip
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </main>
+
+  <!-- ── Footer ───────────────────────────────────────────────── -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <p>&copy; 2025 TravelMate. University coursework project.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+  <script>
+    document.getElementById('createTripForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+
+      // Basic client validation
+      const title     = document.getElementById('title').value.trim();
+      const country   = document.getElementById('country').value.trim();
+      const city      = document.getElementById('city').value.trim();
+      const startDate = document.getElementById('startDate').value;
+      const endDate   = document.getElementById('endDate').value;
+
+      if (!title) { showAlert('Trip name is required.', 'danger'); return; }
+      if (!country || !city) { showAlert('Country and city are required.', 'danger'); return; }
+      if (!startDate || !endDate) { showAlert('Start and end dates are required.', 'danger'); return; }
+      if (new Date(endDate) <= new Date(startDate)) {
+        showAlert('End date must be after start date.', 'danger'); return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Creating…';
+
+      const payload = {
+        title,
+        description: document.getElementById('description').value.trim(),
+        country,
+        city,
+        startDate,
+        endDate,
+        type:   document.getElementById('type').value,
+        status: document.getElementById('status').value,
+        budget: {
+          total:    parseFloat(document.getElementById('declaredBudget').value) || 0,
+          currency: document.getElementById('currency').value,
+          breakdown: {
+            accommodation: { planned: parseFloat(document.getElementById('budget_accommodation').value) || 0 },
+            transport:     { planned: parseFloat(document.getElementById('budget_transport').value)     || 0 },
+            food:          { planned: parseFloat(document.getElementById('budget_food').value)          || 0 },
+            activities:    { planned: parseFloat(document.getElementById('budget_activities').value)    || 0 },
+            other:         { planned: parseFloat(document.getElementById('budget_other').value)         || 0 }
+          }
+        }
+      };
+
+      try {
+        const res = await fetch('/api/trips', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+          showAlert('Trip created successfully! Redirecting…', 'success');
+          setTimeout(() => window.location.href = `/trip-detail.html?id=${data.trip._id}`, 1000);
+        } else {
+          const msg = data.errors?.[0]?.msg || data.error || 'Failed to create trip.';
+          showAlert(msg, 'danger');
+          btn.disabled = false;
+          btn.textContent = '✈ Create Trip';
+        }
+      } catch (err) {
+        showAlert('Network error. Please try again.', 'danger');
+        btn.disabled = false;
+        btn.textContent = '✈ Create Trip';
+      }
+    });
+  </script>
+</body>
+</html>

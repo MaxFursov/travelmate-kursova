@@ -1,0 +1,91 @@
+@startuml TravelMate_Sequence_CreateTrip
+!theme plain
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName Inter
+skinparam SequenceArrowColor #2563EB
+skinparam SequenceLifeLineBorderColor #94A3B8
+skinparam SequenceParticipantBorderColor #2563EB
+skinparam SequenceParticipantBackgroundColor #DBEAFE
+skinparam SequenceActorBorderColor #1E293B
+skinparam SequenceActorBackgroundColor #F1F5F9
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #F59E0B
+skinparam SequenceDividerBackgroundColor #E2E8F0
+
+title TravelMate — Sequence Diagram: Create Trip Use Case
+
+actor       "User"            as User
+participant "Browser\n(HTML/JS)" as Browser
+participant "Express Server"  as Server
+participant "Auth Middleware\n(isAuthenticated)" as AuthMW
+participant "express-validator\n(Validation)" as Validator
+participant "Trip Controller\n(routes/trips.js)" as Controller
+participant "Mongoose\n(Trip Model)" as Mongoose
+database    "MongoDB"         as DB
+
+== User fills the Create Trip form ==
+
+User -> Browser : Navigates to /trip-create.html
+Browser -> Server : GET /trip-create.html
+Server --> Browser : 200 OK — HTML page
+
+User -> Browser : Fills in title, dates, country,\ncity, budget fields
+Browser -> Browser : Client-side validation\n(main.js — date check,\nrequired fields)
+
+alt Client validation fails
+  Browser --> User : Shows inline field errors\n(red border + error text)
+else Client validation passes
+  Browser -> Server : POST /api/trips\nContent-Type: application/json\n{ title, country, city,\n  startDate, endDate,\n  type, budget, ... }
+end
+
+== Server processes the request ==
+
+Server -> AuthMW : Check session
+AuthMW -> AuthMW : req.isAuthenticated()?
+
+alt User not authenticated
+  AuthMW --> Browser : 401 JSON\n{ error: "Authentication required" }
+  Browser --> User : showAlert("Please log in", danger)
+else User authenticated
+  AuthMW -> Validator : Run validation rules\n(body validators)
+  Validator -> Validator : Check title, country, city,\nstartDate, endDate,\ntype, budget.currency
+
+  alt Validation errors found
+    Validator --> Browser : 400 JSON\n{ errors: [...] }
+    Browser --> User : Display first error message\nas alert
+  else Validation passes
+    Validator -> Controller : next() — proceed to handler
+
+    Controller -> Controller : Build tripData object\n{ ...req.body,\n  owner: req.user._id }
+
+    Controller -> Mongoose : new Trip(tripData)\ntrip.save()
+    Mongoose -> Mongoose : Run pre-save hook\n(updatedAt = new Date())
+    Mongoose -> DB : db.trips.insertOne(tripData)
+    DB --> Mongoose : { _id: "...", ...tripData }
+    Mongoose --> Controller : Saved Trip document
+
+    Controller --> Browser : 201 JSON\n{ message: "Trip created",\n  trip: { _id, title, ... } }
+
+    Browser -> Browser : showAlert("Trip created!", success)
+
+    note over Browser
+      setTimeout 1000ms
+    end note
+
+    Browser -> Browser : window.location.href\n= '/dashboard.html'
+    Browser -> Server : GET /dashboard.html
+    Server --> Browser : 200 OK — Dashboard page
+    Browser --> User : Dashboard with new trip card visible
+  end
+end
+
+== Error handling ==
+
+group Network / server error
+  Browser -> Server : POST /api/trips
+  Server --> Browser : 500 JSON\n{ error: "Failed to create trip" }
+  Browser --> User : showAlert("Network error.\nPlease try again.", danger)
+  Browser -> Browser : Re-enable submit button
+end
+
+@enduml
