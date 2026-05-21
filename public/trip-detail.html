@@ -122,6 +122,18 @@
                 <div style="font-weight:600;" id="infoEnd">—</div>
               </div>
             </div>
+
+            <!-- Country Info widget -->
+            <div id="countryInfoWidget" style="display:none; margin-top:1.5rem;">
+              <h4 style="margin-bottom:0.75rem;">🌍 Country Information</h4>
+              <div id="countryInfoCard" style="background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius); padding:1.25rem; display:flex; gap:1.5rem; align-items:flex-start; flex-wrap:wrap;">
+                <div id="countryFlag" style="flex-shrink:0;"></div>
+                <div id="countryDetails" style="flex:1; min-width:180px; display:grid; grid-template-columns:1fr 1fr; gap:0.6rem 1.5rem;"></div>
+              </div>
+            </div>
+            <div id="countryInfoLoading" style="display:none; margin-top:1.5rem; color:var(--text-light); font-size:0.875rem;">
+              ⟳ Loading country data…
+            </div>
           </div>
 
           <!-- ── Destinations tab ──────────────────────────────── -->
@@ -399,6 +411,45 @@
       document.getElementById('budgetTableBody').innerHTML = rows.join('');
     }
 
+    async function loadCountryInfo(countryName) {
+      if (!countryName) return;
+      const widget  = document.getElementById('countryInfoWidget');
+      const loading = document.getElementById('countryInfoLoading');
+      loading.style.display = 'block';
+      try {
+        const res  = await fetch(`/api/country?name=${encodeURIComponent(countryName)}`, { credentials: 'same-origin' });
+        loading.style.display = 'none';
+        if (!res.ok) return; // silently skip on 404 / upstream errors
+        const c = await res.json();
+
+        // Flag
+        const flagEl = document.getElementById('countryFlag');
+        if (c.flagPng) {
+          flagEl.innerHTML = `<img src="${esc(c.flagPng)}" alt="${esc(c.flagAlt)}"
+            style="width:90px; height:auto; border-radius:4px; border:1px solid var(--border);">`;
+        }
+
+        // Detail pairs
+        const details = [
+          ['Official name', c.official || c.name],
+          ['Capital',       c.capital],
+          ['Region',        c.region],
+          ['Population',    c.population ? Number(c.population).toLocaleString() : '—'],
+          ['Languages',     c.languages],
+          ['Currency',      c.currency]
+        ];
+        document.getElementById('countryDetails').innerHTML = details.map(([label, val]) => `
+          <div>
+            <div style="font-size:0.7rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-light); margin-bottom:0.2rem;">${esc(label)}</div>
+            <div style="font-weight:600; font-size:0.9rem;">${esc(val || '—')}</div>
+          </div>`).join('');
+
+        widget.style.display = '';
+      } catch {
+        loading.style.display = 'none';
+      }
+    }
+
     async function removeDestination(destId) {
       if (!confirm('Remove this destination?')) return;
       try {
@@ -442,6 +493,7 @@
         populateOverview(trip);
         renderDestinations(trip);
         populateBudget(trip);
+        loadCountryInfo(trip.country);
 
         document.getElementById('loadingState').style.display = 'none';
         document.getElementById('tripContent').style.display  = '';

@@ -7,13 +7,20 @@
     "start": "node server.js",
     "dev": "nodemon server.js"
   },
-  "keywords": ["travel", "planning", "nodejs", "express", "mongodb"],
+  "keywords": [
+    "travel",
+    "planning",
+    "nodejs",
+    "express",
+    "mongodb"
+  ],
   "author": "Student",
   "license": "ISC",
   "dependencies": {
     "bcrypt": "^5.1.1",
     "connect-mongo": "^5.1.0",
     "cors": "^2.8.5",
+    "docx": "^9.6.1",
     "dotenv": "^16.4.5",
     "express": "^4.18.2",
     "express-rate-limit": "^7.1.5",

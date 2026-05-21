@@ -14,6 +14,7 @@ const path = require('path');
 const authRoutes = require('./routes/auth');
 const tripRoutes = require('./routes/trips');
 const destinationRoutes = require('./routes/destinations');
+const countryRoutes = require('./routes/country');
 
 // Initialize express app
 const app = express();
@@ -90,6 +91,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use('/auth', authRoutes);
 app.use('/api/trips', tripRoutes);
 app.use('/api/destinations', destinationRoutes);
+app.use('/api/country', countryRoutes);
 
 // Catch-all: serve index.html for unmatched GET routes
 app.get('*', (req, res) => {
